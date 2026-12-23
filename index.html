@@ -1410,7 +1410,7 @@
         return matchCh && matchKw;
       });
 
-      document.getElementById("ov-count").textContent = `顯示 ${filtered.length} 題（綠色標示為正確答案，不顯示 A/B/C/D）`;
+      document.getElementById("ov-count").textContent = `顯示 ${filtered.length} 題（綠色標示為正確答案)`;
       const list = document.getElementById("ov-list");
       if (filtered.length === 0) {
         list.innerHTML = `<p class="muted">找不到符合條件的題目。</p>`;
