@@ -188,6 +188,7 @@
           <button class="qty-btn" data-qty="50" onclick="selectQty(50)">50 題</button>
           <button class="qty-btn" data-qty="100" onclick="selectQty(100)">100 題</button>
           <button class="qty-btn" data-qty="150" onclick="selectQty(150)">150 題</button>
+          <button class="qty-btn" data-qty="all" onclick="selectQty('all')">所有題目</button>
         </div>
         <button class="primary" style="width:100%; padding:14px; font-size:1.05rem;" onclick="startQuiz()">開始模擬測驗</button>
       </div>
@@ -1266,7 +1267,8 @@
     function selectQty(qty) {
       selectedQty = qty;
       document.querySelectorAll("#qty-selector button").forEach(btn => {
-        btn.classList.toggle("active", Number(btn.dataset.qty) === qty);
+        const val = btn.dataset.qty === "all" ? "all" : Number(btn.dataset.qty);
+        btn.classList.toggle("active", val === qty);
       });
     }
 
@@ -1285,7 +1287,7 @@
         alert("此題庫目前沒有題目。");
         return;
       }
-      const count = Math.min(selectedQty, pool.length);
+      const count = selectedQty === "all" ? pool.length : Math.min(selectedQty, pool.length);
       quizQuestions = shuffle(pool).slice(0, count);
       currentIdx = 0;
       score = 0;
