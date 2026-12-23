@@ -41,7 +41,6 @@
     }
     .hidden { display: none !important; }
     h1, h2, h3 { margin-top: 0; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .option-group { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 20px; }
     .quiz-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
     .progress-bar { width: 100%; height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
@@ -73,15 +72,6 @@
     .overview-opts { list-style: none; padding: 0; margin: 0; }
     .overview-opts li { padding: 4px 10px; border-radius: 6px; margin-bottom: 4px; font-size: 0.93rem; color: #cbd5e1; }
     .overview-opts li.ans { background: rgba(16,185,129,0.18); color: #6ee7b7; font-weight: 600; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex;
-      align-items: center; justify-content: center; padding: 16px; z-index: 50;
-    }
-    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 640px; padding: 20px; }
-    textarea {
-      width: 100%; height: 220px; background: #0f172a; color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: monospace; font-size: 0.85rem;
-    }
     .muted { color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
@@ -95,7 +85,6 @@
       <nav>
         <button onclick="showView('home')">開始測驗</button>
         <button onclick="openOverview()">各題庫總覽（分章節）</button>
-        <button onclick="openImport()">匯入題庫</button>
       </nav>
     </header>
 
@@ -179,28 +168,7 @@
     </section>
   </div>
 
-  <!-- 匯入彈窗 -->
-  <div id="import-modal" class="modal-backdrop hidden">
-    <div class="modal">
-      <h3>匯入 JSON 題庫（自動存檔至瀏覽器）</h3>
-      <div class="option-group">
-        <label><input type="radio" name="importTarget" value="normal" checked /> 匯入至「普通操作證」</label>
-        <label><input type="radio" name="importTarget" value="pro" /> 匯入至「專業操作證」</label>
-      </div>
-      <textarea id="import-textarea" placeholder='[{"chapter":"民用航空法及相關法規","question":"題目...","options":["選項1","選項2","選項3","選項4"],"answer":0}]'></textarea>
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px;">
-        <button onclick="resetBanks()" style="border-color:var(--danger); color:#fca5a5;">重設為預設題庫</button>
-        <div style="display:flex; gap:8px;">
-          <button onclick="closeImport()">取消</button>
-          <button class="primary" onclick="doImport()">合併匯入</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_KEY = "drone_exam_banks_v2";
-
     const DEFAULT_BANKS = {
       normal: [
         { chapter: "民用航空法及相關法規", question: "從事休閒娛樂用途之遙控無人機活動，其飛航實際高度不得逾距地面或水面多少高度？", options: ["800呎。", "400呎。", "200呎。", "100呎。"], answer: 1 },
@@ -218,7 +186,7 @@
       ]
     };
 
-    let banks = loadBanks();
+    const banks = DEFAULT_BANKS;
     let selectedBank = "normal";
     let selectedQty = 20;
     let quizQuestions = [];
@@ -227,19 +195,6 @@
     let wrongItems = [];
     let ovBank = "normal";
     let ovChapter = "全部";
-
-    function loadBanks() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_BANKS));
-    }
-
-    function saveBanks() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(banks)); } catch (e) {}
-      updateCounts();
-    }
 
     function updateCounts() {
       document.getElementById("count-normal").textContent = banks.normal.length;
@@ -277,7 +232,10 @@
 
     function startQuiz() {
       const pool = banks[selectedBank];
-      if (!pool || pool.length === 0) { alert("此題庫目前沒有題目，請先匯入題庫。"); return; }
+      if (!pool || pool.length === 0) {
+        alert("此題庫目前沒有題目。");
+        return;
+      }
       const count = Math.min(selectedQty, pool.length);
       quizQuestions = shuffle(pool).slice(0, count);
       currentIdx = 0;
@@ -302,7 +260,7 @@
       item.options.forEach((optText, idx) => {
         const btn = document.createElement("button");
         btn.className = "choice-btn";
-        btn.textContent = optText; // 不顯示 A/B/C/D，保留原順序
+        btn.textContent = optText;
         btn.onclick = () => answerQuestion(idx, btn);
         optsDiv.appendChild(btn);
       });
@@ -362,7 +320,6 @@
       `).join("");
     }
 
-    // ===== 各題庫總覽（分章節） =====
     function openOverview() {
       showView("overview");
       switchOverviewBank(ovBank);
@@ -434,51 +391,6 @@
           </ul>
         </div>
       `).join("");
-    }
-
-    // ===== 匯入與重設 =====
-    function openImport() { document.getElementById("import-modal").classList.remove("hidden"); }
-    function closeImport() { document.getElementById("import-modal").classList.add("hidden"); }
-
-    function doImport() {
-      const target = document.querySelector('input[name="importTarget"]:checked').value;
-      const raw = document.getElementById("import-textarea").value.trim();
-      if (!raw) return;
-      try {
-        const data = JSON.parse(raw);
-        if (!Array.isArray(data)) throw new Error("格式必須為 JSON 陣列 [...]");
-        const valid = data.map(it => ({
-          chapter: it.chapter || "未分類",
-          question: it.question || it.q,
-          options: it.options,
-          answer: Number(it.answer)
-        })).filter(it => it.question && Array.isArray(it.options) && it.options.length >= 2 && !Number.isNaN(it.answer));
-
-        if (valid.length === 0) {
-          alert("匯入失敗：找不到符合欄位的有效題目（需含 question, options, answer）。");
-          return;
-        }
-        banks[target] = banks[target].concat(valid);
-        saveBanks();
-        alert(`成功匯入 ${valid.length} 題至「${target === "normal" ? "普通操作證" : "專業操作證"}」，已自動存檔！`);
-        document.getElementById("import-textarea").value = "";
-        closeImport();
-        if (!document.getElementById("view-overview").classList.contains("hidden")) {
-          renderOverviewMeta();
-          renderOverviewList();
-        }
-      } catch (err) {
-        alert("匯入失敗：" + err.message);
-      }
-    }
-
-    function resetBanks() {
-      if (!confirm("確定要重設為預設題庫嗎？目前已匯入的題目將會清除。")) return;
-      banks = JSON.parse(JSON.stringify(DEFAULT_BANKS));
-      saveBanks();
-      closeImport();
-      renderOverviewMeta();
-      renderOverviewList();
     }
 
     updateCounts();
