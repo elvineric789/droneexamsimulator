@@ -6,114 +6,201 @@
   <title>遙控無人機操作證學科測驗模擬</title>
   <style>
     :root {
-      --bg: #0b132b;
-      --surface: #1c2541;
-      --surface-light: #243055;
-      --accent: #3a86ff;
+      --bg: #070d1d;
+      --bg-grad: radial-gradient(circle at 15% 10%, rgba(58,134,255,0.16), transparent 40%),
+                 radial-gradient(circle at 85% 90%, rgba(16,185,129,0.12), transparent 40%);
+      --surface: rgba(24, 34, 61, 0.85);
+      --surface-light: rgba(36, 48, 85, 0.9);
+      --accent: #3b82f6;
       --accent-hover: #2563eb;
+      --pro-accent: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
       --success: #10b981;
       --danger: #ef4444;
-      --border: #334155;
+      --border: rgba(148, 163, 184, 0.18);
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
-    .container { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+    body {
+      margin: 0; background-color: var(--bg); background-image: var(--bg-grad);
+      color: var(--text); min-height: 100vh; line-height: 1.5;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 28px 18px 72px; }
     header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 30px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 700; cursor: pointer; }
-    .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: rgba(58,134,255,0.2); color: #93c5fd; }
-    nav { display: flex; flex-wrap: wrap; gap: 8px; }
-    button, .btn {
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 700; cursor: pointer; letter-spacing: 0.5px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      display: grid; place-items: center; font-size: 1.1rem; box-shadow: 0 4px 12px rgba(59,130,246,0.35);
+    }
+    .badge { font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; background: rgba(59,130,246,0.18); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+    button {
       background: var(--surface-light); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.92rem; transition: 0.15s;
+      padding: 10px 16px; border-radius: 10px; cursor: pointer; font-size: 0.94rem; transition: all 0.18s ease;
     }
-    button:hover { border-color: var(--accent); background: #2b3a67; }
-    button.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
-    button.primary:hover { background: var(--accent-hover); }
-    button.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    button:hover:not(:disabled) { border-color: var(--accent); background: rgba(59,130,246,0.18); transform: translateY(-1px); }
+    button.primary { background: linear-gradient(135deg, #3b82f6, #2563eb); border-color: transparent; font-weight: 600; box-shadow: 0 4px 14px rgba(37,99,235,0.35); }
+    button.primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    button.active { background: var(--accent); border-color: var(--accent); font-weight: 600; color: #fff; }
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 22px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--border);
+      border-radius: 18px; padding: 26px; margin-bottom: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.28);
     }
     .hidden { display: none !important; }
-    h1, h2, h3 { margin-top: 0; }
-    .option-group { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 20px; }
-    .quiz-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
-    .progress-bar { width: 100%; height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
-    .progress-fill { height: 100%; background: var(--accent); transition: width 0.25s; }
-    .question-text { font-size: 1.15rem; line-height: 1.6; margin-bottom: 18px; font-weight: 500; }
+    h1 { font-size: 1.75rem; margin: 0 0 8px; }
+    h2 { font-size: 1.4rem; margin: 0 0 8px; }
+    h3 { font-size: 1.1rem; margin: 0 0 12px; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+
+    /* 首頁雙大卡片 */
+    .hero { text-align: center; margin-bottom: 34px; }
+    .hero p { color: var(--muted); max-width: 560px; margin: 8px auto 0; }
+    .bank-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+    .bank-card {
+      position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 28px 24px; cursor: pointer; transition: all 0.22s ease;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 220px;
+    }
+    .bank-card::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
+      background: linear-gradient(90deg, #3b82f6, #06b6d4);
+    }
+    .bank-card.pro::before { background: linear-gradient(90deg, #f59e0b, #f97316); }
+    .bank-card:hover { transform: translateY(-5px); border-color: rgba(96,165,250,0.6); box-shadow: 0 16px 36px rgba(0,0,0,0.38); }
+    .bank-card.pro:hover { border-color: rgba(251,191,36,0.6); }
+    .bank-tag { display: inline-block; font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; background: rgba(59,130,246,0.18); color: #93c5fd; margin-bottom: 14px; font-weight: 600; }
+    .bank-card.pro .bank-tag { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .bank-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+    .bank-count { font-size: 2rem; font-weight: 800; color: #60a5fa; margin-top: 16px; display: flex; align-items: baseline; justify-content: space-between; }
+    .bank-card.pro .bank-count { color: #fbbf24; }
+    .bank-count span { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
+
+    /* 題庫分頁 Hub */
+    .hub-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .tab-switch { display: flex; gap: 10px; margin-bottom: 20px; background: #0f172a; padding: 6px; border-radius: 12px; border: 1px solid var(--border); }
+    .tab-switch button { flex: 1; background: transparent; border: none; border-radius: 9px; padding: 11px 14px; font-weight: 600; color: var(--muted); }
+    .tab-switch button.active { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(59,130,246,0.3); }
+
+    .option-group { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 22px; }
+    .qty-btn { min-width: 96px; text-align: center; padding: 12px 16px; font-weight: 600; }
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-box { background: rgba(15,23,42,0.7); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .stat-box .label { color: var(--muted); font-size: 0.82rem; }
+    .stat-box .value { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+
+    /* 測驗畫面 */
+    .quiz-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 10px; }
+    .progress-bar { width: 100%; height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #06b6d4); transition: width 0.25s; }
+    .question-text { font-size: 1.18rem; line-height: 1.65; margin-bottom: 20px; font-weight: 500; }
     .choice-btn {
-      display: block; width: 100%; text-align: left; padding: 14px 16px; margin-bottom: 10px;
-      background: var(--surface-light); border: 1px solid var(--border); border-radius: 10px;
+      display: block; width: 100%; text-align: left; padding: 15px 18px; margin-bottom: 11px;
+      background: var(--surface-light); border: 1px solid var(--border); border-radius: 12px;
       font-size: 1rem; line-height: 1.5; color: var(--text); cursor: pointer;
     }
-    .choice-btn:hover:not(:disabled) { border-color: var(--accent); }
     .choice-btn.correct { background: rgba(16,185,129,0.2); border-color: var(--success); color: #a7f3d0; }
     .choice-btn.wrong { background: rgba(239,68,68,0.2); border-color: var(--danger); color: #fecaca; }
-    .feedback { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 0.95rem; }
-    .feedback.correct { background: rgba(16,185,129,0.15); border: 1px solid var(--success); color: #6ee7b7; }
-    .feedback.wrong { background: rgba(239,68,68,0.15); border: 1px solid var(--danger); color: #fca5a5; }
+    .feedback { margin-top: 14px; padding: 14px 16px; border-radius: 12px; font-size: 0.96rem; }
+    .feedback.correct { background: rgba(16,185,129,0.14); border: 1px solid var(--success); color: #6ee7b7; }
+    .feedback.wrong { background: rgba(239,68,68,0.14); border: 1px solid var(--danger); color: #fca5a5; }
+
+    /* 題庫總覽 */
     .chapter-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
     .search-input {
-      width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border);
-      background: #0f172a; color: var(--text); font-size: 0.95rem; margin-bottom: 14px;
+      width: 100%; padding: 12px 15px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.95rem; margin-bottom: 14px; outline: none;
     }
-    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
-    .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .stat-box .label { color: var(--muted); font-size: 0.82rem; }
-    .stat-box .value { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
-    .overview-item { border-bottom: 1px solid var(--border); padding: 14px 0; }
+    .search-input:focus { border-color: var(--accent); }
+    .overview-item { border-bottom: 1px solid var(--border); padding: 16px 0; }
     .overview-item:last-child { border-bottom: none; }
-    .overview-q { font-weight: 600; margin-bottom: 8px; line-height: 1.5; }
+    .overview-q { font-weight: 600; margin-bottom: 10px; line-height: 1.55; }
     .overview-opts { list-style: none; padding: 0; margin: 0; }
-    .overview-opts li { padding: 4px 10px; border-radius: 6px; margin-bottom: 4px; font-size: 0.93rem; color: #cbd5e1; }
-    .overview-opts li.ans { background: rgba(16,185,129,0.18); color: #6ee7b7; font-weight: 600; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
+    .overview-opts li { padding: 6px 12px; border-radius: 8px; margin-bottom: 5px; font-size: 0.94rem; color: #cbd5e1; background: rgba(15,23,42,0.4); }
+    .overview-opts li.ans { background: rgba(16,185,129,0.18); color: #6ee7b7; font-weight: 600; border: 1px solid rgba(16,185,129,0.35); }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div class="brand" onclick="showView('home')">
+        <div class="brand-icon">✈</div>
         <span>遙控無人機操作證模擬測驗</span>
         <span class="badge">無 A/B/C/D</span>
       </div>
       <nav>
-        <button onclick="showView('home')">開始測驗</button>
-        <button onclick="openOverview()">各題庫總覽（分章節）</button>
+        <button onclick="showView('home')">返回首頁</button>
       </nav>
     </header>
 
-    <!-- 首頁 -->
-    <section id="view-home" class="card">
-      <h1>選擇模擬測驗設定</h1>
-      <p class="muted">保留原始選項順序、隱藏 A/B/C/D 代號，避免位置記憶；作答後立即公布正確答案。</p>
-
-      <div style="margin-top: 18px;">
-        <strong>1. 選擇題庫類別</strong>
-        <div class="option-group" id="bank-selector">
-          <button class="active" data-bank="normal" onclick="selectBank('normal')">普通操作證（<span id="count-normal">0</span> 題）</button>
-          <button data-bank="pro" onclick="selectBank('pro')">專業操作證（<span id="count-pro">0</span> 題）</button>
+    <!-- 首頁：直接顯示 普通 / 專業 -->
+    <section id="view-home">
+      <div class="hero">
+        <h1>選擇操作證題庫</h1>
+        <p>保留原始選項順序並隱藏 A/B/C/D 代號，避免位置記憶；作答後立即公布正確答案。</p>
+      </div>
+      <div class="bank-grid">
+        <div class="bank-card" onclick="openHub('normal')">
+          <div>
+            <div class="bank-tag">BASIC · 休閒娛樂</div>
+            <div class="bank-title">普通操作證</div>
+            <div class="muted">涵蓋法規、基礎飛行原理、氣象、緊急處置與飛行決策四大章節。</div>
+          </div>
+          <div class="bank-count">
+            <div id="count-normal">0 題</div>
+            <span>進入測驗與總覽 →</span>
+          </div>
+        </div>
+        <div class="bank-card pro" onclick="openHub('pro')">
+          <div>
+            <div class="bank-tag">PROFESSIONAL · 專業證照</div>
+            <div class="bank-title">專業操作證</div>
+            <div class="muted">包含完整普通題庫與專業進階法規、性能計算、航空氣象與飛安決策題。</div>
+          </div>
+          <div class="bank-count">
+            <div id="count-pro">0 題</div>
+            <span>進入測驗與總覽 →</span>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div>
-        <strong>2. 選擇模擬題數</strong>
+    <!-- 題庫內頁 Hub：測驗設定 / 題庫總覽(分章節) -->
+    <section id="view-hub" class="hidden">
+      <div class="hub-header">
+        <div>
+          <h2 id="hub-title">普通操作證</h2>
+          <div class="muted" id="hub-subtitle"></div>
+        </div>
+        <button onclick="showView('home')">← 切換其他題庫</button>
+      </div>
+
+      <div class="tab-switch">
+        <button id="hub-tab-quiz" class="active" onclick="switchHubTab('quiz')">測驗設定</button>
+        <button id="hub-tab-overview" onclick="switchHubTab('overview')">題庫總覽（分章節）</button>
+      </div>
+
+      <!-- 子分頁：測驗設定 -->
+      <div id="hub-panel-quiz" class="card">
+        <h3>選擇模擬題數</h3>
+        <p class="muted" style="margin-top:-4px;">系統將從目前題庫中隨機抽取指定題數進行模擬測驗。</p>
         <div class="option-group" id="qty-selector">
-          <button class="active" data-qty="20" onclick="selectQty(20)">20 題</button>
-          <button data-qty="50" onclick="selectQty(50)">50 題</button>
-          <button data-qty="100" onclick="selectQty(100)">100 題</button>
-          <button data-qty="150" onclick="selectQty(150)">150 題</button>
+          <button class="qty-btn active" data-qty="20" onclick="selectQty(20)">20 題</button>
+          <button class="qty-btn" data-qty="50" onclick="selectQty(50)">50 題</button>
+          <button class="qty-btn" data-qty="100" onclick="selectQty(100)">100 題</button>
+          <button class="qty-btn" data-qty="150" onclick="selectQty(150)">150 題</button>
         </div>
+        <button class="primary" style="width:100%; padding:14px; font-size:1.05rem;" onclick="startQuiz()">開始模擬測驗</button>
       </div>
 
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px;">
-        <button class="primary" onclick="startQuiz()">開始模擬測驗</button>
-        <button onclick="openOverview()">瀏覽各題庫總覽（分章節）</button>
+      <!-- 子分頁：題庫總覽(分章節) -->
+      <div id="hub-panel-overview" class="card hidden">
+        <div class="stat-row" id="ov-stats"></div>
+        <div class="chapter-tabs" id="ov-chapters"></div>
+        <input type="text" id="ov-search" class="search-input" placeholder="輸入關鍵字搜尋題目或選項..." oninput="renderOverviewList()" />
+        <div class="muted" id="ov-count" style="margin-bottom:8px;"></div>
+        <div id="ov-list"></div>
       </div>
     </section>
 
@@ -124,12 +211,12 @@
         <span id="quiz-progress-text"></span>
       </div>
       <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-      <div class="muted" id="quiz-chapter" style="margin-bottom:6px;"></div>
+      <div class="muted" id="quiz-chapter" style="margin-bottom:8px;"></div>
       <div class="question-text" id="quiz-question"></div>
       <div id="quiz-options"></div>
       <div id="quiz-feedback" class="feedback hidden"></div>
-      <div style="display:flex; justify-content:space-between; margin-top:18px;">
-        <button onclick="showView('home')">返回首頁</button>
+      <div style="display:flex; justify-content:space-between; margin-top:20px;">
+        <button onclick="openHub(selectedBank, 'quiz')">← 離開測驗</button>
         <button class="primary hidden" id="next-btn" onclick="nextQuestion()">下一題</button>
       </div>
     </section>
@@ -137,34 +224,18 @@
     <!-- 結算畫面 -->
     <section id="view-result" class="card hidden">
       <h2>測驗結果</h2>
-      <div class="stat-row">
+      <div class="stat-row" style="margin-top:14px;">
         <div class="stat-box"><div class="label">得分</div><div class="value" id="res-score">0</div></div>
         <div class="stat-box"><div class="label">答對 / 總題數</div><div class="value" id="res-correct">0 / 0</div></div>
         <div class="stat-box"><div class="label">錯題數</div><div class="value" id="res-wrong">0</div></div>
       </div>
-      <div style="display:flex; gap:10px; margin-bottom:18px;">
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:22px;">
         <button class="primary" onclick="startQuiz()">再測一次</button>
+        <button onclick="openHub(selectedBank, 'quiz')">返回測驗設定</button>
         <button onclick="showView('home')">返回首頁</button>
       </div>
       <h3>錯題回顧</h3>
       <div id="wrong-list"></div>
-    </section>
-
-    <!-- 各題庫總覽（分章節） -->
-    <section id="view-overview" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin:0;">各題庫總覽（分章節）</h2>
-        <div class="option-group" style="margin:0;">
-          <button id="ov-bank-normal" class="active" onclick="switchOverviewBank('normal')">普通操作證</button>
-          <button id="ov-bank-pro" onclick="switchOverviewBank('pro')">專業操作證</button>
-        </div>
-      </div>
-
-      <div class="stat-row" id="ov-stats" style="margin-top:16px;"></div>
-      <div class="chapter-tabs" id="ov-chapters"></div>
-      <input type="text" id="ov-search" class="search-input" placeholder="輸入關鍵字搜尋題目或選項..." oninput="renderOverviewList()" />
-      <div class="muted" id="ov-count" style="margin-bottom:8px;"></div>
-      <div id="ov-list"></div>
     </section>
   </div>
 
@@ -1159,25 +1230,39 @@
     let currentIdx = 0;
     let score = 0;
     let wrongItems = [];
-    let ovBank = "normal";
     let ovChapter = "全部";
 
     function updateCounts() {
-      document.getElementById("count-normal").textContent = banks.normal.length;
-      document.getElementById("count-pro").textContent = banks.pro.length;
+      document.getElementById("count-normal").textContent = `${banks.normal.length} 題`;
+      document.getElementById("count-pro").textContent = `${banks.pro.length} 題`;
     }
 
     function showView(view) {
-      ["home", "quiz", "result", "overview"].forEach(v => {
+      ["home", "hub", "quiz", "result"].forEach(v => {
         document.getElementById("view-" + v).classList.toggle("hidden", v !== view);
       });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function selectBank(bank) {
+    function openHub(bank, defaultTab = "quiz") {
       selectedBank = bank;
-      document.querySelectorAll("#bank-selector button").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.bank === bank);
-      });
+      ovChapter = "全部";
+      const label = bank === "normal" ? "普通操作證" : "專業操作證";
+      document.getElementById("hub-title").textContent = label;
+      document.getElementById("hub-subtitle").textContent = `共 ${banks[bank].length} 題・無 A/B/C/D 代號・保留原選項順序`;
+      showView("hub");
+      switchHubTab(defaultTab);
+    }
+
+    function switchHubTab(tab) {
+      document.getElementById("hub-tab-quiz").classList.toggle("active", tab === "quiz");
+      document.getElementById("hub-tab-overview").classList.toggle("active", tab === "overview");
+      document.getElementById("hub-panel-quiz").classList.toggle("hidden", tab !== "quiz");
+      document.getElementById("hub-panel-overview").classList.toggle("hidden", tab !== "overview");
+      if (tab === "overview") {
+        renderOverviewMeta();
+        renderOverviewList();
+      }
     }
 
     function selectQty(qty) {
@@ -1274,7 +1359,7 @@
 
       const list = document.getElementById("wrong-list");
       if (wrongItems.length === 0) {
-        list.innerHTML = `<p style="color:var(--success);">太強了！全部答對。</p>`;
+        list.innerHTML = `<p style="color:var(--success); font-weight:600;">太強了！全部答對。</p>`;
         return;
       }
       list.innerHTML = wrongItems.map((it, i) => `
@@ -1286,22 +1371,8 @@
       `).join("");
     }
 
-    function openOverview() {
-      showView("overview");
-      switchOverviewBank(ovBank);
-    }
-
-    function switchOverviewBank(bank) {
-      ovBank = bank;
-      ovChapter = "全部";
-      document.getElementById("ov-bank-normal").classList.toggle("active", bank === "normal");
-      document.getElementById("ov-bank-pro").classList.toggle("active", bank === "pro");
-      renderOverviewMeta();
-      renderOverviewList();
-    }
-
     function renderOverviewMeta() {
-      const pool = banks[ovBank] || [];
+      const pool = banks[selectedBank] || [];
       const chapterCounts = {};
       pool.forEach(item => {
         const ch = item.chapter || "未分類";
@@ -1310,8 +1381,7 @@
       const chapters = Object.keys(chapterCounts);
 
       document.getElementById("ov-stats").innerHTML = `
-        <div class="stat-box"><div class="label">目前題庫總題數</div><div class="value">${pool.length}</div></div>
-        <div class="stat-box"><div class="label">章節數</div><div class="value">${chapters.length}</div></div>
+        <div class="stat-box"><div class="label">題庫總題數</div><div class="value">${pool.length}</div></div>
       ` + chapters.map(ch => `
         <div class="stat-box"><div class="label">${ch}</div><div class="value">${chapterCounts[ch]} 題</div></div>
       `).join("");
@@ -1333,7 +1403,7 @@
     }
 
     function renderOverviewList() {
-      const pool = banks[ovBank] || [];
+      const pool = banks[selectedBank] || [];
       const kw = document.getElementById("ov-search").value.trim().toLowerCase();
       const filtered = pool.filter(it => {
         const ch = it.chapter || "未分類";
