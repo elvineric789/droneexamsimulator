@@ -1,826 +1,487 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>遙控無人機操作證學科測驗模擬系統</title>
-    <!-- 載入 Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 載入 Google Fonts: Noto Sans TC -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-    <!-- Tailwind 自訂設定 -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans TC"', 'sans-serif'],
-                    },
-                    colors: {
-                        aero: {
-                            950: '#071120',
-                            900: '#0B192C',
-                            800: '#13294B',
-                            700: '#1D3E6E',
-                            500: '#0EA5E9',
-                            400: '#38BDF8',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #071120;
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.12) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(29, 62, 110, 0.25) 0px, transparent 50%);
-            min-height: 100vh;
-            color: #f1f5f9;
-        }
-        /* 流暢卡片淡入動畫 */
-        .fade-in {
-            animation: fadeIn 0.3s ease-out forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        /* 自訂捲軸 */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0B192C;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1D3E6E;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #0EA5E9;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>遙控無人機操作證學科測驗模擬</title>
+  <style>
+    :root {
+      --bg: #0b132b;
+      --surface: #1c2541;
+      --surface-light: #243055;
+      --accent: #3a86ff;
+      --accent-hover: #2563eb;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .container { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 700; cursor: pointer; }
+    .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: rgba(58,134,255,0.2); color: #93c5fd; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .btn {
+      background: var(--surface-light); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.92rem; transition: 0.15s;
+    }
+    button:hover { border-color: var(--accent); background: #2b3a67; }
+    button.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    button.primary:hover { background: var(--accent-hover); }
+    button.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 22px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    }
+    .hidden { display: none !important; }
+    h1, h2, h3 { margin-top: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .option-group { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 20px; }
+    .quiz-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+    .progress-bar { width: 100%; height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+    .progress-fill { height: 100%; background: var(--accent); transition: width 0.25s; }
+    .question-text { font-size: 1.15rem; line-height: 1.6; margin-bottom: 18px; font-weight: 500; }
+    .choice-btn {
+      display: block; width: 100%; text-align: left; padding: 14px 16px; margin-bottom: 10px;
+      background: var(--surface-light); border: 1px solid var(--border); border-radius: 10px;
+      font-size: 1rem; line-height: 1.5; color: var(--text); cursor: pointer;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .choice-btn.correct { background: rgba(16,185,129,0.2); border-color: var(--success); color: #a7f3d0; }
+    .choice-btn.wrong { background: rgba(239,68,68,0.2); border-color: var(--danger); color: #fecaca; }
+    .feedback { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 0.95rem; }
+    .feedback.correct { background: rgba(16,185,129,0.15); border: 1px solid var(--success); color: #6ee7b7; }
+    .feedback.wrong { background: rgba(239,68,68,0.15); border: 1px solid var(--danger); color: #fca5a5; }
+    .chapter-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .search-input {
+      width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.95rem; margin-bottom: 14px;
+    }
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .stat-box .label { color: var(--muted); font-size: 0.82rem; }
+    .stat-box .value { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+    .overview-item { border-bottom: 1px solid var(--border); padding: 14px 0; }
+    .overview-item:last-child { border-bottom: none; }
+    .overview-q { font-weight: 600; margin-bottom: 8px; line-height: 1.5; }
+    .overview-opts { list-style: none; padding: 0; margin: 0; }
+    .overview-opts li { padding: 4px 10px; border-radius: 6px; margin-bottom: 4px; font-size: 0.93rem; color: #cbd5e1; }
+    .overview-opts li.ans { background: rgba(16,185,129,0.18); color: #6ee7b7; font-weight: 600; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex;
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 640px; padding: 20px; }
+    textarea {
+      width: 100%; height: 220px; background: #0f172a; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: monospace; font-size: 0.85rem;
+    }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+  </style>
 </head>
-<body class="antialiased selection:bg-sky-500 selection:text-white flex flex-col">
-
-    <!-- 頂部導覽列 -->
-    <header class="border-b border-slate-800/80 bg-aero-900/80 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3 cursor-pointer" onclick="goHome()">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
-                    <!-- 無人機圖示 SVG -->
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 7l3.5 3.5M17 7l-3.5 3.5M7 17l3.5-3.5M17 17l-3.5-3.5" />
-                        <circle cx="5.5" cy="5.5" r="2.5" />
-                        <circle cx="18.5" cy="5.5" r="2.5" />
-                        <circle cx="5.5" cy="18.5" r="2.5" />
-                        <circle cx="18.5" cy="18.5" r="2.5" />
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="font-bold text-base sm:text-lg tracking-wide text-white leading-tight">遙控無人機模擬測驗</h1>
-                    <p class="text-[11px] text-sky-400 tracking-wider font-medium">DRONE EXAM SIMULATOR</p>
-                </div>
-            </div>
-
-            <button onclick="openImportModal()" class="flex items-center space-x-1.5 text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 transition">
-                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                </svg>
-                <span class="hidden sm:inline">匯入題庫</span>
-            </button>
-        </div>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand" onclick="showView('home')">
+        <span>遙控無人機操作證模擬測驗</span>
+        <span class="badge">無 A/B/C/D</span>
+      </div>
+      <nav>
+        <button onclick="showView('home')">開始測驗</button>
+        <button onclick="openOverview()">各題庫總覽（分章節）</button>
+        <button onclick="openImport()">匯入題庫</button>
+      </nav>
     </header>
 
-    <!-- 主內容區 -->
-    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col">
+    <!-- 首頁 -->
+    <section id="view-home" class="card">
+      <h1>選擇模擬測驗設定</h1>
+      <p class="muted">保留原始選項順序、隱藏 A/B/C/D 代號，避免位置記憶；作答後立即公布正確答案。</p>
 
-        <!-- 1. 首頁設定畫面 -->
-        <section id="view-home" class="fade-in space-y-8">
-            <div class="text-center space-y-3 py-2">
-                <span class="inline-block px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-semibold tracking-wider">
-                    無 A/B/C/D 代號・保留原選項順序・即時回饋
-                </span>
-                <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-                    開始您的學科模擬測驗
-                </h2>
-                <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
-                    系統會隱藏 A/B/C/D 標記，保留原始選項順序（避免「以上皆是」等選項錯位），讓您專注於題目內容理解。
-                </p>
-            </div>
-
-            <!-- 選擇題庫類型 -->
-            <div class="space-y-3">
-                <label class="text-sm font-semibold text-slate-300 flex items-center space-x-2">
-                    <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs font-bold">1</span>
-                    <span>選擇測驗題庫</span>
-                </label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- 普通操作證 -->
-                    <button id="btn-bank-basic" onclick="selectBank('basic')" class="bank-card text-left p-5 rounded-2xl border-2 border-sky-500 bg-aero-800/80 shadow-lg shadow-sky-500/10 transition-all hover:bg-aero-800">
-                        <div class="flex items-start justify-between mb-2">
-                            <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-sky-500/20 text-sky-300">普通操作證</span>
-                            <span id="badge-count-basic" class="text-xs text-slate-400">載入中...</span>
-                        </div>
-                        <h3 class="text-lg font-bold text-white mb-1">普通操作證題庫</h3>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            涵蓋民用航空法及相關法規、基礎飛行原理、氣象、緊急處置與飛行決策四大基礎章節。
-                        </p>
-                    </button>
-
-                    <!-- 專業操作證 -->
-                    <button id="btn-bank-pro" onclick="selectBank('pro')" class="bank-card text-left p-5 rounded-2xl border-2 border-slate-700/80 bg-aero-900/70 transition-all hover:border-slate-600 hover:bg-aero-800/60">
-                        <div class="flex items-start justify-between mb-2">
-                            <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300">專業操作證</span>
-                            <span id="badge-count-pro" class="text-xs text-slate-400">載入中...</span>
-                        </div>
-                        <h3 class="text-lg font-bold text-white mb-1">專業操作證題庫</h3>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            包含普通基礎與進階法規（延伸視距、註冊效期）、專業飛行原理、METAR/TAF氣象與飛行決策。
-                        </p>
-                    </button>
-                </div>
-            </div>
-
-            <!-- 選擇測驗題數 -->
-            <div class="space-y-3">
-                <label class="text-sm font-semibold text-slate-300 flex items-center space-x-2">
-                    <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs font-bold">2</span>
-                    <span>選擇模擬題數</span>
-                </label>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <button onclick="selectCount(20)" data-count="20" class="count-btn p-3.5 rounded-xl border-2 border-sky-500 bg-aero-800 text-white font-bold text-lg transition">
-                        20 <span class="text-xs font-normal text-slate-400">題</span>
-                    </button>
-                    <button onclick="selectCount(50)" data-count="50" class="count-btn p-3.5 rounded-xl border-2 border-slate-700/80 bg-aero-900/70 text-slate-300 font-bold text-lg hover:border-slate-600 transition">
-                        50 <span class="text-xs font-normal text-slate-400">題</span>
-                    </button>
-                    <button onclick="selectCount(100)" data-count="100" class="count-btn p-3.5 rounded-xl border-2 border-slate-700/80 bg-aero-900/70 text-slate-300 font-bold text-lg hover:border-slate-600 transition">
-                        100 <span class="text-xs font-normal text-slate-400">題</span>
-                    </button>
-                    <button onclick="selectCount(150)" data-count="150" class="count-btn p-3.5 rounded-xl border-2 border-slate-700/80 bg-aero-900/70 text-slate-300 font-bold text-lg hover:border-slate-600 transition">
-                        150 <span class="text-xs font-normal text-slate-400">題</span>
-                    </button>
-                </div>
-                <!-- 題數不足提示框 -->
-                <div id="count-warning" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-xs sm:text-sm text-amber-200 flex items-start space-x-2.5">
-                    <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                    <span id="count-warning-text"></span>
-                </div>
-            </div>
-
-            <!-- 開始按鈕 -->
-            <div class="pt-2">
-                <button onclick="startQuiz()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-lg shadow-xl shadow-sky-500/25 transition-all transform active:scale-[0.98] flex items-center justify-center space-x-2">
-                    <span>開始模擬測驗</span>
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
-                </button>
-            </div>
-        </section>
-
-        <!-- 2. 作答畫面 -->
-        <section id="view-quiz" class="hidden fade-in flex-col space-y-5">
-            <!-- 狀態列與進度條 -->
-            <div class="bg-aero-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-                    <div class="flex items-center space-x-2">
-                        <span id="quiz-bank-label" class="px-2.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 font-semibold">普通操作證</span>
-                        <span class="text-slate-400 font-medium">第 <strong id="quiz-current-num" class="text-white text-base">1</strong> / <span id="quiz-total-num">20</span> 題</span>
-                    </div>
-                    <div class="flex items-center space-x-3 sm:space-x-4 font-medium">
-                        <span class="text-emerald-400 flex items-center space-x-1">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                            <span>答對 <span id="stat-correct">0</span></span>
-                        </span>
-                        <span class="text-rose-400 flex items-center space-x-1">
-                            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
-                            <span>答錯 <span id="stat-wrong">0</span></span>
-                        </span>
-                        <span class="text-sky-300">
-                            正確率 <span id="stat-rate">0%</span>
-                        </span>
-                    </div>
-                </div>
-                <!-- 進度條 -->
-                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-blue-500 rounded-full transition-all duration-300" style="width: 5%"></div>
-                </div>
-            </div>
-
-            <!-- 題目卡片 -->
-            <div class="bg-aero-900/90 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-xl space-y-6">
-                <div class="space-y-3">
-                    <span id="question-chapter" class="inline-block px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-sky-300 text-xs font-medium">
-                        第一章 法規
-                    </span>
-                    <h3 id="question-text" class="text-lg sm:text-xl font-bold text-white leading-relaxed">
-                        題目載入中...
-                    </h3>
-                </div>
-
-                <!-- 選項列表 (絕對無 A, B, C, D) -->
-                <div id="options-container" class="space-y-3">
-                    <!-- JS 動態生成選項 -->
-                </div>
-
-                <!-- 即時回饋區域 -->
-                <div id="feedback-box" class="hidden rounded-xl p-4 border transition-all">
-                    <div class="flex items-start space-x-3">
-                        <div id="feedback-icon" class="shrink-0 mt-0.5"></div>
-                        <div class="space-y-1 text-sm sm:text-base">
-                            <p id="feedback-title" class="font-bold"></p>
-                            <p id="feedback-detail" class="text-slate-200 leading-relaxed"></p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 下一步按鈕 -->
-                <div id="next-action-wrap" class="hidden pt-2">
-                    <button id="btn-next" onclick="nextQuestion()" class="w-full py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-bold text-base shadow-lg shadow-sky-500/20 transition flex items-center justify-center space-x-2">
-                        <span id="btn-next-text">下一題</span>
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- 放棄/回首頁按鈕 -->
-            <div class="text-center">
-                <button onclick="confirmExit()" class="text-xs text-slate-500 hover:text-slate-300 underline transition">
-                    結束本次測驗並返回首頁
-                </button>
-            </div>
-        </section>
-
-        <!-- 3. 成績結算畫面 -->
-        <section id="view-result" class="hidden fade-in space-y-6">
-            <div class="bg-aero-900/90 border border-slate-800 rounded-3xl p-6 sm:p-10 text-center shadow-2xl space-y-6">
-                <div id="result-badge" class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full text-sm font-bold border">
-                    <!-- 通過 / 未通過 -->
-                </div>
-
-                <div>
-                    <p class="text-slate-400 text-sm mb-1">本次測驗總分</p>
-                    <div class="text-6xl sm:text-7xl font-black tracking-tight text-white">
-                        <span id="result-score">0</span><span class="text-2xl text-slate-400 font-semibold ml-1">分</span>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
-                    <div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700/60">
-                        <div class="text-xs text-slate-400">作答總數</div>
-                        <div id="result-total" class="text-xl font-bold text-white mt-0.5">0</div>
-                    </div>
-                    <div class="bg-emerald-500/10 rounded-xl p-3 border border-emerald-500/30">
-                        <div class="text-xs text-emerald-300">答對題數</div>
-                        <div id="result-correct" class="text-xl font-bold text-emerald-400 mt-0.5">0</div>
-                    </div>
-                    <div class="bg-rose-500/10 rounded-xl p-3 border border-rose-500/30">
-                        <div class="text-xs text-rose-300">答錯題數</div>
-                        <div id="result-wrong" class="text-xl font-bold text-rose-400 mt-0.5">0</div>
-                    </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-                    <button onclick="startQuiz()" class="px-6 py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-bold shadow-lg shadow-sky-500/20 transition">
-                        重新測驗
-                    </button>
-                    <button onclick="goHome()" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition">
-                        返回首頁
-                    </button>
-                </div>
-            </div>
-
-            <!-- 錯題回顧清單 -->
-            <div id="wrong-review-section" class="space-y-4 hidden">
-                <h3 class="text-lg font-bold text-white flex items-center space-x-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                    <span>錯題回顧清單</span>
-                </h3>
-                <div id="wrong-list" class="space-y-3">
-                    <!-- JS 動態生成錯題 -->
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- 匯入題庫 Modal -->
-    <div id="import-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-aero-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-white">匯入自訂題庫 (JSON)</h3>
-                <button onclick="closeImportModal()" class="text-slate-400 hover:text-white p-1">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                您可以將 PDF 轉換後的題目整理成 JSON 陣列貼於下方，匯入後將追加至目前選擇的題庫（<strong id="import-target-label" class="text-sky-400">普通操作證</strong>）。
-            </p>
-            <div class="bg-slate-950 rounded-lg p-3 text-[11px] font-mono text-slate-300 overflow-x-auto border border-slate-800">
-[{"chapter":"第一章 法規","question":"題目內容？","options":["選項一","選項二","選項三","選項四"],"answer":"選項一"}]
-            </div>
-            <textarea id="import-textarea" rows="7" placeholder="請在此貼上 JSON 格式題庫..." class="w-full flex-1 bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white font-mono focus:outline-none focus:border-sky-500"></textarea>
-            <div id="import-msg" class="hidden text-xs font-medium rounded-lg p-2.5"></div>
-            <div class="flex items-center justify-between pt-2">
-                <select id="import-bank-select" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:outline-none">
-                    <option value="basic">匯入至：普通操作證題庫</option>
-                    <option value="pro">匯入至：專業操作證題庫</option>
-                </select>
-                <div class="flex space-x-2">
-                    <button onclick="closeImportModal()" class="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-sm hover:bg-slate-700">取消</button>
-                    <button onclick="handleImport()" class="px-4 py-2 rounded-lg bg-sky-500 text-white text-sm font-bold hover:bg-sky-400">確認匯入</button>
-                </div>
-            </div>
+      <div style="margin-top: 18px;">
+        <strong>1. 選擇題庫類別</strong>
+        <div class="option-group" id="bank-selector">
+          <button class="active" data-bank="normal" onclick="selectBank('normal')">普通操作證（<span id="count-normal">0</span> 題）</button>
+          <button data-bank="pro" onclick="selectBank('pro')">專業操作證（<span id="count-pro">0</span> 題）</button>
         </div>
-    </div>
+      </div>
 
-    <!-- 自訂確認離開 Modal (不使用原生 confirm) -->
-    <div id="exit-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-aero-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
-            <h3 class="text-lg font-bold text-white">確定要結束本次測驗？</h3>
-            <p class="text-sm text-slate-400">目前的作答進度將不會被保留。</p>
-            <div class="flex space-x-3 justify-center pt-2">
-                <button onclick="closeExitModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-sm font-semibold hover:bg-slate-700">繼續作答</button>
-                <button onclick="forceGoHome()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-500">返回首頁</button>
-            </div>
+      <div>
+        <strong>2. 選擇模擬題數</strong>
+        <div class="option-group" id="qty-selector">
+          <button class="active" data-qty="20" onclick="selectQty(20)">20 題</button>
+          <button data-qty="50" onclick="selectQty(50)">50 題</button>
+          <button data-qty="100" onclick="selectQty(100)">100 題</button>
+          <button data-qty="150" onclick="selectQty(150)">150 題</button>
         </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px;">
+        <button class="primary" onclick="startQuiz()">開始模擬測驗</button>
+        <button onclick="openOverview()">瀏覽各題庫總覽（分章節）</button>
+      </div>
+    </section>
+
+    <!-- 測驗畫面 -->
+    <section id="view-quiz" class="card hidden">
+      <div class="quiz-meta">
+        <span id="quiz-bank-label"></span>
+        <span id="quiz-progress-text"></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="muted" id="quiz-chapter" style="margin-bottom:6px;"></div>
+      <div class="question-text" id="quiz-question"></div>
+      <div id="quiz-options"></div>
+      <div id="quiz-feedback" class="feedback hidden"></div>
+      <div style="display:flex; justify-content:space-between; margin-top:18px;">
+        <button onclick="showView('home')">返回首頁</button>
+        <button class="primary hidden" id="next-btn" onclick="nextQuestion()">下一題</button>
+      </div>
+    </section>
+
+    <!-- 結算畫面 -->
+    <section id="view-result" class="card hidden">
+      <h2>測驗結果</h2>
+      <div class="stat-row">
+        <div class="stat-box"><div class="label">得分</div><div class="value" id="res-score">0</div></div>
+        <div class="stat-box"><div class="label">答對 / 總題數</div><div class="value" id="res-correct">0 / 0</div></div>
+        <div class="stat-box"><div class="label">錯題數</div><div class="value" id="res-wrong">0</div></div>
+      </div>
+      <div style="display:flex; gap:10px; margin-bottom:18px;">
+        <button class="primary" onclick="startQuiz()">再測一次</button>
+        <button onclick="showView('home')">返回首頁</button>
+      </div>
+      <h3>錯題回顧</h3>
+      <div id="wrong-list"></div>
+    </section>
+
+    <!-- 各題庫總覽（分章節） -->
+    <section id="view-overview" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin:0;">各題庫總覽（分章節）</h2>
+        <div class="option-group" style="margin:0;">
+          <button id="ov-bank-normal" class="active" onclick="switchOverviewBank('normal')">普通操作證</button>
+          <button id="ov-bank-pro" onclick="switchOverviewBank('pro')">專業操作證</button>
+        </div>
+      </div>
+
+      <div class="stat-row" id="ov-stats" style="margin-top:16px;"></div>
+      <div class="chapter-tabs" id="ov-chapters"></div>
+      <input type="text" id="ov-search" class="search-input" placeholder="輸入關鍵字搜尋題目或選項..." oninput="renderOverviewList()" />
+      <div class="muted" id="ov-count" style="margin-bottom:8px;"></div>
+      <div id="ov-list"></div>
+    </section>
+  </div>
+
+  <!-- 匯入彈窗 -->
+  <div id="import-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>匯入 JSON 題庫（自動存檔至瀏覽器）</h3>
+      <div class="option-group">
+        <label><input type="radio" name="importTarget" value="normal" checked /> 匯入至「普通操作證」</label>
+        <label><input type="radio" name="importTarget" value="pro" /> 匯入至「專業操作證」</label>
+      </div>
+      <textarea id="import-textarea" placeholder='[{"chapter":"民用航空法及相關法規","question":"題目...","options":["選項1","選項2","選項3","選項4"],"answer":0}]'></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px;">
+        <button onclick="resetBanks()" style="border-color:var(--danger); color:#fca5a5;">重設為預設題庫</button>
+        <div style="display:flex; gap:8px;">
+          <button onclick="closeImport()">取消</button>
+          <button class="primary" onclick="doImport()">合併匯入</button>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <script>
-        // ==========================================
-        // 內建真實題庫資料
-        // ==========================================
-        const bankBasic = [
-            // 第一章 法規
-            { chapter: "第一章 法規", question: "遙控無人機如為不法份子作為犯罪工具或因不當操作而致失控墜落者，可能導致何種後果？", options: ["造成他人生命財產之損失。", "危害公共利益。", "影響飛航安全。", "以上皆是。"], answer: "以上皆是。" },
-            { chapter: "第一章 法規", question: "市面上遙控無人機類型繁多，為保障操作安全，操作人於購買時應留意產品何項資訊？", options: ["使用限制。", "操作性能。", "保固範圍。", "以上皆是。"], answer: "以上皆是。" },
-            { chapter: "第一章 法規", question: "遙控無人機之註冊、針對操作人員進行教育宣導及操作範圍警示之規定，係為達到哪個目的？", options: ["刁難操作人員。", "打擊遙控無人機市場。", "安全使用。", "以上皆是。"], answer: "安全使用。" },
-            { chapter: "第一章 法規", question: "操作證考取目的係為確保操作人於哪個階段能熟悉相關航空知識與管理規範，並具備一定操作熟練度及緊急處置能力？", options: ["操作前及操作時。", "操作前及操作後。", "操作前。", "操作後。"], answer: "操作前及操作時。" },
-            { chapter: "第一章 法規", question: "外國人領有外國政府對於所持有遙控無人機之註冊、操作證及檢驗合格等證明文件者，必須向哪個單位申請認可後，於遵守我國相關法令下從事遙控無人機活動？", options: ["外交部。", "駐外單位。", "民航局。", "科技部。"], answer: "民航局。" },
-            { chapter: "第一章 法規", question: "操作人僅透過遙控無人機即時傳輸圖像功能，是否即足以監控鏡頭外之周遭狀況？", options: ["否。", "是。", "視傳輸圖像清晰度而定。", "視天氣狀況而定。"], answer: "否。" },
-            { chapter: "第一章 法規", question: "操作人不得利用遙控無人機從事哪種行為？", options: ["合法行為。", "非法行為。", "適法行為。", "法定行為。"], answer: "非法行為。" },
-            { chapter: "第一章 法規", question: "從事休閒娛樂用途之遙控無人機活動，其飛航實際高度不得逾距地面或水面多少高度？", options: ["800呎。", "400呎。", "200呎。", "100呎。"], answer: "400呎。" },
-            { chapter: "第一章 法規", question: "從事休閒娛樂用途之遙控無人機不得於下列哪個時間進行飛航活動？", options: ["日落後至日出前。", "日出後。", "正中午。", "無特別規定。"], answer: "日落後至日出前。" },
-            { chapter: "第一章 法規", question: "操作人於從事休閒娛樂用途之遙控無人機飛航活動時，最多得同時控制幾架遙控無人機？", options: ["1架。", "2架。", "5架。", "10架以上。"], answer: "1架。" },
-            { chapter: "第一章 法規", question: "遙控無人機所有人或操作人違反「禁航區、限航區及航空站或飛行場四周之一定距離範圍內從事飛航活動」之相關規定者，民航局除廢止其操作證並得沒入遙控無人機外，另處多少新臺幣之罰鍰？", options: ["3萬元以上18萬元以下。", "5萬元以上28萬元以下。", "10萬元以上48萬元以下。", "30萬元以上150萬元以下。"], answer: "30萬元以上150萬元以下。" },
-            { chapter: "第一章 法規", question: "遙控無人機所有人或操作人違反「不得逾距地面或水面高度400呎從事飛航活動」之規定者，民航局除廢止其操作證並得沒入遙控無人機外，另處多少新臺幣之罰鍰？", options: ["30萬元以上150萬元以下。", "1萬元以上10萬元以下。", "20萬元以上50萬元以下。", "5萬元以上30萬元以下。"], answer: "30萬元以上150萬元以下。" },
-            { chapter: "第一章 法規", question: "無人多旋翼機具有幾個以上之垂直傳動軸？", options: ["2個以上。", "3個以上。", "4個以上。", "6個以上。"], answer: "3個以上。" },
-            { chapter: "第一章 法規", question: "遙控無人機註冊號碼之標漆位置依法應位於何處？", options: ["固定結構內部。", "固定結構外部。", "轉動機構外部。", "轉動機構內部。"], answer: "固定結構外部。" },
-            // 第二章 飛行原理
-            { chapter: "第二章 飛行原理", question: "遙控無人機系統包含下列哪項主要次系統？", options: ["遙控無人機體。", "遙控設備。", "通訊及控制信號鏈路。", "以上皆是。"], answer: "以上皆是。" },
-            { chapter: "第二章 飛行原理", question: "飛行速度快、酬載大、飛行效率高，不需太複雜控制，就可自行抵抗氣流而自行保持穩定的飛行的遙控無人機，是下列哪種遙控無人機？", options: ["遙控無人直昇機。", "遙控無人飛機。", "遙控無人多旋翼機。", "以上皆是。"], answer: "遙控無人飛機。" },
-            { chapter: "第二章 飛行原理", question: "柏努利定律說明流體在一個管道中流動時，有下列哪種現象？", options: ["流速大的地方壓力大，流速小的地方壓力小。", "流速大的地方壓力大，流速小的地方壓力也大。", "流速大的地方壓力小，流速小的地方壓力大。", "流速大的地方壓力小，流速小的地方壓力也小。"], answer: "流速大的地方壓力小，流速小的地方壓力大。" },
-            { chapter: "第二章 飛行原理", question: "相對氣流方向與翼弦所夾的角度叫下列哪個角？", options: ["俯仰角。", "滾轉角。", "攻角。", "偏航角。"], answer: "攻角。" },
-            { chapter: "第二章 飛行原理", question: "無人直昇機的尾旋翼主要功能為何？", options: ["抵消升力，控制機頭方向。", "抵消阻力，控制機頭方向。", "抵消扭力，控制機頭方向。", "抵消重力，控制機頭方向。"], answer: "抵消扭力，控制機頭方向。" },
-            // 第三章 氣象
-            { chapter: "第三章 氣象", question: "當空氣密度增加時，對飛機升力的影響為何者？", options: ["升力增加。", "升力降低。", "升力不變。", "升力有時增加有時降低。"], answer: "升力增加。" },
-            { chapter: "第三章 氣象", question: "標準一大氣壓的29.92吋汞柱換算成毫巴值為下列哪個數值？", options: ["10.132。", "101.32。", "1013.2。", "10132。"], answer: "1013.2。" },
-            { chapter: "第三章 氣象", question: "遙控無人機通常應於下列哪種風向下起降？", options: ["順風。", "側風。", "逆風。", "任何風向。"], answer: "逆風。" },
-            { chapter: "第三章 氣象", question: "遙控無人機飛航活動期間，可能於任何高度遭遇不同風切狀況，其中以哪一項對其操控性影響最大？", options: ["超高空風切。", "高空風切。", "向量風切。", "低空風切。"], answer: "低空風切。" },
-            { chapter: "第三章 氣象", question: "航空例行天氣報告中，所觀測盛行能見度值，其編報方式及單位為何？", options: ["4碼(公尺)。", "6碼(公尺)。", "8碼(公尺)。", "10碼(公尺)。"], answer: "4碼(公尺)。" },
-            // 第四章 緊急處置
-            { chapter: "第四章 緊急處置", question: "最好的預防及矯治過度換氣的方法就是下列哪種方式？", options: ["讓呼吸保持正常、朝向紙袋呼吸或大聲交談。", "多閱讀、多聽音樂。", "適當的飲食。", "擴展社交範圍。"], answer: "讓呼吸保持正常、朝向紙袋呼吸或大聲交談。" },
-            { chapter: "第四章 緊急處置", question: "遙控無人機起飛前檢查中發現任何異常狀況，應採取下列哪個動作？", options: ["暫時忽略異常狀況，繼續操作。", "應立即修正以確保安全。", "記錄異常狀況就好，不必大驚小怪，繼續操作。", "任務重要就繼續操作，任務不重要就暫停操作。"], answer: "應立即修正以確保安全。" },
-            { chapter: "第四章 緊急處置", question: "遙控無人機操作人在執行任務前及過程中，需確保參與執行的成員不受下列哪種狀況的影響？", options: ["娛樂圈八卦和謠言。", "國內股市行情。", "酒精及藥物。", "世界經濟發展情勢。"], answer: "酒精及藥物。" }
-        ];
+  <script>
+    const STORAGE_KEY = "drone_exam_banks_v2";
 
-        const bankProExtra = [
-            // 第一章 專業法規
-            { chapter: "第一章 專業法規", question: "遙控無人機管理規則如何定義「延伸視距最大範圍」？", options: ["以遙控無人機操作人為中心，半徑900公尺、相對地面或水面高度低於400呎內之區域。", "以遙控無人機操作人為中心，半徑600公尺、相對地面或水面高度低於300呎內之區域。", "以遙控無人機操作人為中心，半徑500公尺、相對地面或水面高度低於200呎內之區域。", "以遙控無人機操作人為中心，半徑1,200公尺、相對地面或水面高度低於200呎內之區域。"], answer: "以遙控無人機操作人為中心，半徑900公尺、相對地面或水面高度低於400呎內之區域。" },
-            { chapter: "第一章 專業法規", question: "針對自然人所有之遙控無人機，法規明訂其最大起飛重量達多少以上，即應辦理註冊？", options: ["250公克以上。", "1公斤以上。", "2公斤以上。", "15公斤以上。"], answer: "250公克以上。" },
-            { chapter: "第一章 專業法規", question: "遙控無人機註冊號碼之有效期限為幾年？", options: ["1年。", "2年。", "3年。", "4年。"], answer: "2年。" },
-            { chapter: "第一章 專業法規", question: "遙控無人機實體檢驗合格證之有效期限為幾年？", options: ["1年。", "2年。", "3年。", "4年。"], answer: "3年。" },
-            { chapter: "第一章 專業法規", question: "持有普通操作證及專業操作證對於可操控之遙控無人機重量界線為何？", options: ["1公斤。", "2公斤。", "15公斤。", "25公斤。"], answer: "15公斤。" },
-            { chapter: "第一章 專業法規", question: "操作人操作遙控無人機時，血液中酒精濃度依法不得超過多少？", options: ["0.01%。", "0.02%。", "0.04%。", "0.06%。"], answer: "0.02%。" },
-            { chapter: "第一章 專業法規", question: "最大起飛重量未達25公斤且裝置導航設備之遙控無人機，其最大飛行速度不得超過多少？", options: ["70海浬/小時。", "87海浬/小時。", "100海浬/小時。", "150海浬/小時。"], answer: "87海浬/小時。" },
-            { chapter: "第一章 專業法規", question: "政府機關(構)、學校或法人欲於禁、限航區及航空站或飛行場四周一定距離範圍內從事遙控無人機飛航活動者，應於活動日前多久提出申請？", options: ["15日前。", "10日前。", "5日前。", "3日前。"], answer: "15日前。" },
-            { chapter: "第一章 專業法規", question: "政府機關(構)、學校或法人依法應保存遙控無人機之註冊號碼、活動日期、活動區域、飛航時間、飛航性質、操作人員姓名、維護或修理、改裝等紀錄，並應保存多久？", options: ["1年。", "2年。", "3年。", "5年。"], answer: "2年。" },
-            // 第二章 專業飛行原理
-            { chapter: "第二章 專業飛行原理", question: "一般遙控無人機目前多以下列哪些頻段進行控制與圖傳？", options: ["300MHz或500MHz。", "500MHz或600MHz。", "2.4GHz或5.8GHz。", "100GHz或220GHz。"], answer: "2.4GHz或5.8GHz。" },
-            { chapter: "第二章 專業飛行原理", question: "頻段 2.4GHz主要為下列哪種鏈路實現對遙控無人機控制？", options: ["下行鏈路。", "上行控制鏈路。", "加密鏈路。", "以上皆是。"], answer: "上行控制鏈路。" },
-            { chapter: "第二章 專業飛行原理", question: "頻段 5.8GHz主要為下列哪種鏈路執行圖像或數據傳輸等遙測功能？", options: ["下行鏈路。", "上行控制鏈路。", "加密鏈路。", "以上皆是。"], answer: "下行鏈路。" },
-            { chapter: "第二章 專業飛行原理", question: "在空氣動力學裡，負載係數定義為下列哪個比值？", options: ["升力與重力之比值。", "阻力與重力之比值。", "推力與重力之比值。", "升力與阻力之比值。"], answer: "升力與重力之比值。" },
-            { chapter: "第二章 專業飛行原理", question: "超過臨界攻角後，再增大攻角，會有下列哪種結果？", options: ["升力反而減小，阻力急劇增大。", "升力持續增大，阻力急劇減小。", "升力、阻力持續增大。", "升力、阻力急劇減小。"], answer: "升力反而減小，阻力急劇增大。" },
-            // 第三章 專業氣象
-            { chapter: "第三章 專業氣象", question: "「國際標準大氣」是指在假設大氣環境下，海平面之大氣壓力和溫度分別為何？", options: ["29.92吋汞柱/攝氏25度。", "29.92吋汞柱/攝氏15度。", "39.92吋汞柱/攝氏15度。", "39.92吋汞柱/攝氏25度。"], answer: "29.92吋汞柱/攝氏15度。" },
-            { chapter: "第三章 專業氣象", question: "於對流層中，高度每上升1,000呎，溫度如何變化？", options: ["降低約攝氏2度。", "升高約攝氏2度。", "降低約攝氏20度。", "升高約攝氏20度。"], answer: "降低約攝氏2度。" },
-            { chapter: "第三章 專業氣象", question: "所謂低空風切，我國定義係指下列哪個高度範圍之空氣層中，其風向或風速之突然變化？", options: ["10,000~15,000呎。", "5,000~10,000呎。", "1,600~5,000呎。", "1,600呎以下。"], answer: "1,600呎以下。" },
-            { chapter: "第三章 專業氣象", question: "航空氣象裡的機場觀測項目中，觀測人員就機場現時觀測之結果，原則上在下列哪個時間間隔編報「航空例行天氣報告(METAR)」？", options: ["每5分鐘或10分鐘。", "每30分鐘或60分鐘。", "每6小時或12小時。", "每24小時或36小時。"], answer: "每30分鐘或60分鐘。" },
-            { chapter: "第三章 專業氣象", question: "航空氣象裡的預報資料項目中，針對機場的天氣預報原則上在下列哪個時間間隔編報「終端機場天氣預報(TAF)」？", options: ["每24小時。", "每12小時。", "每6小時。", "每2小時。"], answer: "每6小時。" },
-            { chapter: "第三章 專業氣象", question: "航空例行天氣報告中，觀測場站之識別碼：觀測發生之機場，我國機場識別碼前兩碼均為下列哪兩個英文字母？", options: ["QQ。", "RC。", "AA。", "BB。"], answer: "RC。" },
-            // 第四章 專業緊急處置
-            { chapter: "第四章 專業緊急處置", question: "呼吸頻率過快以致血液裡二氧化碳的濃度過低所導致的結果，稱之為下列哪種狀況？", options: ["過度換氣。", "壓力。", "疲勞。", "熱中暑。"], answer: "過度換氣。" },
-            { chapter: "第四章 專業緊急處置", question: "某種狀況、物體或活動，其可能造成人員傷亡、裝備損壞或降低運作效能，稱之為下列哪種狀況？", options: ["風險。", "危害。", "災難。", "事故。"], answer: "危害。" },
-            { chapter: "第四章 專業緊急處置", question: "危害所可能造成的後果，稱之為下列哪種狀況？", options: ["風險。", "災難。", "意外。", "事故。"], answer: "風險。" },
-            { chapter: "第四章 專業緊急處置", question: "無人飛機頂風起飛離地後引擎失效，請問操作人對該狀況應有下列哪一項認知？", options: ["立即確立適當的無人飛機飄降姿態，並直線往前或稍微偏離起飛路徑作降落。", "立即以大角度轉彎將無人飛機轉回本場作降落。", "立即反映無人飛機團隊，請大家集思廣益，提出對策。", "立即查閱無人飛機飛行手冊/操作人操作手冊所規定的程序，再作緊急處置。"], answer: "立即確立適當的無人飛機飄降姿態，並直線往前或稍微偏離起飛路徑作降落。" },
-            { chapter: "第四章 專業緊急處置", question: "無人機於飛航操作環境下，若收到委託單位要求飛出核准區域，但操作人認為有安全疑慮時，應有何種認知？", options: ["聽從無人機團隊領隊的指示，領隊說執行就執行，到時有問題由領隊負責。", "聽從無人機團隊大多數人的意見，到時有問題大家一起負責。", "無人機於飛航活動期間，操作人對無人機之處置有最後決定權。", "如果委託單位願意負責就執行該要求，否則就拒絕該要求。"], answer: "無人機於飛航活動期間，操作人對無人機之處置有最後決定權。" }
-        ];
+    const DEFAULT_BANKS = {
+      normal: [
+        { chapter: "民用航空法及相關法規", question: "從事休閒娛樂用途之遙控無人機活動，其飛航實際高度不得逾距地面或水面多少高度？", options: ["800呎。", "400呎。", "200呎。", "100呎。"], answer: 1 },
+        { chapter: "民用航空法及相關法規", question: "操作人於從事休閒娛樂用途之遙控無人機飛航活動時，最多得同時控制幾架遙控無人機？", options: ["1架。", "2架。", "5架。", "10架以上。"], answer: 0 },
+        { chapter: "基礎飛行原理", question: "遙控無人機在空中飛行時，會受到下列哪些力相互作用的影響？", options: ["升力、推力。", "推力、阻力。", "阻力、重力。", "以上皆是。"], answer: 3 },
+        { chapter: "氣象", question: "標準一大氣壓的29.92吋汞柱換算成毫巴值為下列哪個數值？", options: ["10.132。", "101.32。", "1013.2。", "10132。"], answer: 2 },
+        { chapter: "緊急處置與飛行決策", question: "在下列哪個時機，遙控無人機操作人應對遙控無人機進行起飛前檢查？", options: ["每次操作前。", "遙控無人機有明顯異狀時。", "天氣變壞時。", "操作人感覺不對時。"], answer: 0 }
+      ],
+      pro: [
+        { chapter: "民用航空法及相關法規", question: "針對自然人所有之遙控無人機，法規明訂其最大起飛重量達多少以上，即應辦理註冊？", options: ["250公克以上。", "1公斤以上。", "2公斤以上。", "15公斤以上。"], answer: 0 },
+        { chapter: "民用航空法及相關法規", question: "遙控無人機註冊號碼之有效期限為幾年？", options: ["1年。", "2年。", "3年。", "4年。"], answer: 1 },
+        { chapter: "基礎飛行原理", question: "在空氣動力學裡，負載係數定義為下列哪個比值？", options: ["升力與重力之比值。", "阻力與重力之比值。", "推力與重力之比值。", "升力與阻力之比值。"], answer: 0 },
+        { chapter: "氣象", question: "於對流層中，高度每上升1,000呎，溫度如何變化？", options: ["降低約攝氏2度。", "升高約攝氏2度。", "降低約攝氏20度。", "升高約攝氏20度。"], answer: 0 },
+        { chapter: "緊急處置與飛行決策", question: "操作人於操作前，可利用下列哪方法的自我檢測方法，來瞭解己身的身心狀態？", options: ["IMSAFE。", "簡易ABC。", "PAVE。", "以上皆是。"], answer: 0 }
+      ]
+    };
 
-        // 動態題庫物件（支援後續匯入）
-        const questionBanks = {
-            basic: [...bankBasic],
-            pro: [...bankBasic, ...bankProExtra]
+    let banks = loadBanks();
+    let selectedBank = "normal";
+    let selectedQty = 20;
+    let quizQuestions = [];
+    let currentIdx = 0;
+    let score = 0;
+    let wrongItems = [];
+    let ovBank = "normal";
+    let ovChapter = "全部";
+
+    function loadBanks() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_BANKS));
+    }
+
+    function saveBanks() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(banks)); } catch (e) {}
+      updateCounts();
+    }
+
+    function updateCounts() {
+      document.getElementById("count-normal").textContent = banks.normal.length;
+      document.getElementById("count-pro").textContent = banks.pro.length;
+    }
+
+    function showView(view) {
+      ["home", "quiz", "result", "overview"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== view);
+      });
+    }
+
+    function selectBank(bank) {
+      selectedBank = bank;
+      document.querySelectorAll("#bank-selector button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.bank === bank);
+      });
+    }
+
+    function selectQty(qty) {
+      selectedQty = qty;
+      document.querySelectorAll("#qty-selector button").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.qty) === qty);
+      });
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz() {
+      const pool = banks[selectedBank];
+      if (!pool || pool.length === 0) { alert("此題庫目前沒有題目，請先匯入題庫。"); return; }
+      const count = Math.min(selectedQty, pool.length);
+      quizQuestions = shuffle(pool).slice(0, count);
+      currentIdx = 0;
+      score = 0;
+      wrongItems = [];
+      showView("quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const item = quizQuestions[currentIdx];
+      document.getElementById("quiz-bank-label").textContent = selectedBank === "normal" ? "普通操作證題庫" : "專業操作證題庫";
+      document.getElementById("quiz-progress-text").textContent = `第 ${currentIdx + 1} / ${quizQuestions.length} 題`;
+      document.getElementById("progress-fill").style.width = `${((currentIdx + 1) / quizQuestions.length) * 100}%`;
+      document.getElementById("quiz-chapter").textContent = item.chapter ? `章節：${item.chapter}` : "";
+      document.getElementById("quiz-question").textContent = item.question;
+      document.getElementById("quiz-feedback").className = "feedback hidden";
+      document.getElementById("next-btn").classList.add("hidden");
+
+      const optsDiv = document.getElementById("quiz-options");
+      optsDiv.innerHTML = "";
+      item.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = optText; // 不顯示 A/B/C/D，保留原順序
+        btn.onclick = () => answerQuestion(idx, btn);
+        optsDiv.appendChild(btn);
+      });
+    }
+
+    function answerQuestion(chosenIdx, chosenBtn) {
+      const item = quizQuestions[currentIdx];
+      const allBtns = document.querySelectorAll("#quiz-options .choice-btn");
+      allBtns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.answer) b.classList.add("correct");
+      });
+
+      const fb = document.getElementById("quiz-feedback");
+      if (chosenIdx === item.answer) {
+        score++;
+        fb.className = "feedback correct";
+        fb.textContent = "答對了！";
+      } else {
+        chosenBtn.classList.add("wrong");
+        wrongItems.push({ ...item, chosenIdx });
+        fb.className = "feedback wrong";
+        fb.textContent = `答錯了！正確答案是：${item.options[item.answer]}`;
+      }
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.textContent = currentIdx === quizQuestions.length - 1 ? "查看結果" : "下一題";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      if (currentIdx < quizQuestions.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      showView("result");
+      const total = quizQuestions.length;
+      document.getElementById("res-score").textContent = `${Math.round((score / total) * 100)} 分`;
+      document.getElementById("res-correct").textContent = `${score} / ${total}`;
+      document.getElementById("res-wrong").textContent = `${wrongItems.length} 題`;
+
+      const list = document.getElementById("wrong-list");
+      if (wrongItems.length === 0) {
+        list.innerHTML = `<p style="color:var(--success);">太強了！全部答對。</p>`;
+        return;
+      }
+      list.innerHTML = wrongItems.map((it, i) => `
+        <div class="overview-item">
+          <div class="overview-q">${i + 1}. ${it.question}</div>
+          <div class="muted" style="color:#fca5a5;">你的作答：${it.options[it.chosenIdx]}</div>
+          <div class="muted" style="color:#6ee7b7;">正確答案：${it.options[it.answer]}</div>
+        </div>
+      `).join("");
+    }
+
+    // ===== 各題庫總覽（分章節） =====
+    function openOverview() {
+      showView("overview");
+      switchOverviewBank(ovBank);
+    }
+
+    function switchOverviewBank(bank) {
+      ovBank = bank;
+      ovChapter = "全部";
+      document.getElementById("ov-bank-normal").classList.toggle("active", bank === "normal");
+      document.getElementById("ov-bank-pro").classList.toggle("active", bank === "pro");
+      renderOverviewMeta();
+      renderOverviewList();
+    }
+
+    function renderOverviewMeta() {
+      const pool = banks[ovBank] || [];
+      const chapterCounts = {};
+      pool.forEach(item => {
+        const ch = item.chapter || "未分類";
+        chapterCounts[ch] = (chapterCounts[ch] || 0) + 1;
+      });
+      const chapters = Object.keys(chapterCounts);
+
+      document.getElementById("ov-stats").innerHTML = `
+        <div class="stat-box"><div class="label">目前題庫總題數</div><div class="value">${pool.length}</div></div>
+        <div class="stat-box"><div class="label">章節數</div><div class="value">${chapters.length}</div></div>
+      ` + chapters.map(ch => `
+        <div class="stat-box"><div class="label">${ch}</div><div class="value">${chapterCounts[ch]} 題</div></div>
+      `).join("");
+
+      const tabsDiv = document.getElementById("ov-chapters");
+      tabsDiv.innerHTML = "";
+      ["全部", ...chapters].forEach(ch => {
+        const btn = document.createElement("button");
+        btn.className = ovChapter === ch ? "active" : "";
+        const cnt = ch === "全部" ? pool.length : chapterCounts[ch];
+        btn.textContent = `${ch} (${cnt})`;
+        btn.onclick = () => {
+          ovChapter = ch;
+          renderOverviewMeta();
+          renderOverviewList();
         };
+        tabsDiv.appendChild(btn);
+      });
+    }
 
-        // 狀態變數
-        let selectedBank = 'basic';
-        let selectedCount = 20;
-        let currentQuestions = [];
-        let currentIndex = 0;
-        let correctCount = 0;
-        let wrongCount = 0;
-        let wrongRecords = [];
-        let answered = false;
+    function renderOverviewList() {
+      const pool = banks[ovBank] || [];
+      const kw = document.getElementById("ov-search").value.trim().toLowerCase();
+      const filtered = pool.filter(it => {
+        const ch = it.chapter || "未分類";
+        const matchCh = ovChapter === "全部" || ch === ovChapter;
+        const matchKw = !kw || it.question.toLowerCase().includes(kw) || it.options.some(o => o.toLowerCase().includes(kw));
+        return matchCh && matchKw;
+      });
 
-        // 洗牌演算法 (Fisher-Yates)
-        function shuffle(array) {
-            const arr = [...array];
-            for (let i = arr.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [arr[i], arr[j]] = [arr[j], arr[i]];
-            }
-            return arr;
+      document.getElementById("ov-count").textContent = `顯示 ${filtered.length} 題（綠色標示為正確答案，不顯示 A/B/C/D）`;
+      const list = document.getElementById("ov-list");
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="muted">找不到符合條件的題目。</p>`;
+        return;
+      }
+      list.innerHTML = filtered.map((it, idx) => `
+        <div class="overview-item">
+          <div class="muted" style="font-size:0.8rem; margin-bottom:4px;">${it.chapter || "未分類"}</div>
+          <div class="overview-q">${idx + 1}. ${it.question}</div>
+          <ul class="overview-opts">
+            ${it.options.map((opt, oi) => `<li class="${oi === it.answer ? 'ans' : ''}">${opt}</li>`).join("")}
+          </ul>
+        </div>
+      `).join("");
+    }
+
+    // ===== 匯入與重設 =====
+    function openImport() { document.getElementById("import-modal").classList.remove("hidden"); }
+    function closeImport() { document.getElementById("import-modal").classList.add("hidden"); }
+
+    function doImport() {
+      const target = document.querySelector('input[name="importTarget"]:checked').value;
+      const raw = document.getElementById("import-textarea").value.trim();
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        if (!Array.isArray(data)) throw new Error("格式必須為 JSON 陣列 [...]");
+        const valid = data.map(it => ({
+          chapter: it.chapter || "未分類",
+          question: it.question || it.q,
+          options: it.options,
+          answer: Number(it.answer)
+        })).filter(it => it.question && Array.isArray(it.options) && it.options.length >= 2 && !Number.isNaN(it.answer));
+
+        if (valid.length === 0) {
+          alert("匯入失敗：找不到符合欄位的有效題目（需含 question, options, answer）。");
+          return;
         }
-
-        // 初始化 UI
-        function updateBankCountsUI() {
-            document.getElementById('badge-count-basic').textContent = `目前 ${questionBanks.basic.length} 題`;
-            document.getElementById('badge-count-pro').textContent = `目前 ${questionBanks.pro.length} 題`;
-            checkCountWarning();
+        banks[target] = banks[target].concat(valid);
+        saveBanks();
+        alert(`成功匯入 ${valid.length} 題至「${target === "normal" ? "普通操作證" : "專業操作證"}」，已自動存檔！`);
+        document.getElementById("import-textarea").value = "";
+        closeImport();
+        if (!document.getElementById("view-overview").classList.contains("hidden")) {
+          renderOverviewMeta();
+          renderOverviewList();
         }
+      } catch (err) {
+        alert("匯入失敗：" + err.message);
+      }
+    }
 
-        function selectBank(bank) {
-            selectedBank = bank;
-            const basicBtn = document.getElementById('btn-bank-basic');
-            const proBtn = document.getElementById('btn-bank-pro');
+    function resetBanks() {
+      if (!confirm("確定要重設為預設題庫嗎？目前已匯入的題目將會清除。")) return;
+      banks = JSON.parse(JSON.stringify(DEFAULT_BANKS));
+      saveBanks();
+      closeImport();
+      renderOverviewMeta();
+      renderOverviewList();
+    }
 
-            if (bank === 'basic') {
-                basicBtn.className = "bank-card text-left p-5 rounded-2xl border-2 border-sky-500 bg-aero-800/80 shadow-lg shadow-sky-500/10 transition-all hover:bg-aero-800";
-                proBtn.className = "bank-card text-left p-5 rounded-2xl border-2 border-slate-700/80 bg-aero-900/70 transition-all hover:border-slate-600 hover:bg-aero-800/60";
-            } else {
-                proBtn.className = "bank-card text-left p-5 rounded-2xl border-2 border-amber-500 bg-aero-800/80 shadow-lg shadow-amber-500/10 transition-all hover:bg-aero-800";
-                basicBtn.className = "bank-card text-left p-5 rounded-2xl border-2 border-slate-700/80 bg-aero-900/70 transition-all hover:border-slate-600 hover:bg-aero-800/60";
-            }
-            checkCountWarning();
-        }
-
-        function selectCount(count) {
-            selectedCount = count;
-            document.querySelectorAll('.count-btn').forEach(btn => {
-                const c = parseInt(btn.getAttribute('data-count'));
-                if (c === count) {
-                    btn.className = "count-btn p-3.5 rounded-xl border-2 border-sky-500 bg-aero-800 text-white font-bold text-lg transition";
-                } else {
-                    btn.className = "count-btn p-3.5 rounded-xl border-2 border-slate-700/80 bg-aero-900/70 text-slate-300 font-bold text-lg hover:border-slate-600 transition";
-                }
-            });
-            checkCountWarning();
-        }
-
-        function checkCountWarning() {
-            const totalAvailable = questionBanks[selectedBank].length;
-            const warnBox = document.getElementById('count-warning');
-            const warnText = document.getElementById('count-warning-text');
-
-            if (selectedCount > totalAvailable) {
-                const bankName = selectedBank === 'basic' ? '普通操作證題庫' : '專業操作證題庫';
-                warnText.textContent = `貼心提醒：目前「${bankName}」內建共 ${totalAvailable} 題，少於您選擇的 ${selectedCount} 題。開始測驗時將自動以全部 ${totalAvailable} 題不重複隨機出題。您也可以點擊右上角「匯入題庫」擴充更多題目。`;
-                warnBox.classList.remove('hidden');
-            } else {
-                warnBox.classList.add('hidden');
-            }
-        }
-
-        // 切換視圖
-        function showView(viewId) {
-            ['view-home', 'view-quiz', 'view-result'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
-            });
-            const el = document.getElementById(viewId);
-            el.classList.remove('hidden');
-            // 重新觸發動畫
-            el.classList.remove('fade-in');
-            void el.offsetWidth;
-            el.classList.add('fade-in');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function goHome() {
-            if (!document.getElementById('view-quiz').classList.contains('hidden')) {
-                confirmExit();
-            } else {
-                showView('view-home');
-            }
-        }
-
-        function confirmExit() {
-            document.getElementById('exit-modal').classList.remove('hidden');
-        }
-
-        function closeExitModal() {
-            document.getElementById('exit-modal').classList.add('hidden');
-        }
-
-        function forceGoHome() {
-            closeExitModal();
-            showView('view-home');
-        }
-
-        // 開始測驗
-        function startQuiz() {
-            const pool = shuffle(questionBanks[selectedBank]);
-            const targetCount = Math.min(selectedCount, pool.length);
-            
-            // 建立本次測驗題目（僅隨機抽題，嚴格保留每題原始選項順序）
-            currentQuestions = pool.slice(0, targetCount).map(q => ({
-                ...q,
-                displayOptions: [...q.options]
-            }));
-
-            currentIndex = 0;
-            correctCount = 0;
-            wrongCount = 0;
-            wrongRecords = [];
-
-            const bankLabel = document.getElementById('quiz-bank-label');
-            if (selectedBank === 'basic') {
-                bankLabel.textContent = '普通操作證';
-                bankLabel.className = 'px-2.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 font-semibold';
-            } else {
-                bankLabel.textContent = '專業操作證';
-                bankLabel.className = 'px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-semibold';
-            }
-
-            document.getElementById('quiz-total-num').textContent = currentQuestions.length;
-            updateStatsUI();
-            renderQuestion();
-            showView('view-quiz');
-        }
-
-        function updateStatsUI() {
-            document.getElementById('stat-correct').textContent = correctCount;
-            document.getElementById('stat-wrong').textContent = wrongCount;
-            const totalAnswered = correctCount + wrongCount;
-            const rate = totalAnswered === 0 ? 0 : Math.round((correctCount / totalAnswered) * 100);
-            document.getElementById('stat-rate').textContent = `${rate}%`;
-        }
-
-        // 渲染當前題目
-        function renderQuestion() {
-            answered = false;
-            const q = currentQuestions[currentIndex];
-
-            document.getElementById('quiz-current-num').textContent = currentIndex + 1;
-            const progress = ((currentIndex) / currentQuestions.length) * 100;
-            document.getElementById('quiz-progress-bar').style.width = `${Math.max(progress, 3)}%`;
-
-            document.getElementById('question-chapter').textContent = q.chapter;
-            document.getElementById('question-text').textContent = q.question;
-
-            // 隱藏回饋區與下一題按鈕
-            document.getElementById('feedback-box').classList.add('hidden');
-            document.getElementById('next-action-wrap').classList.add('hidden');
-
-            // 動態生成無 A/B/C/D 且保留原始順序的選項按鈕
-            const container = document.getElementById('options-container');
-            container.innerHTML = '';
-
-            q.displayOptions.forEach((optText) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'option-btn w-full text-left p-4 sm:p-5 rounded-xl border-2 border-slate-700/80 bg-aero-800/40 hover:bg-aero-800 hover:border-sky-400/70 text-slate-100 text-sm sm:text-base font-medium leading-relaxed transition-all duration-150 flex items-center justify-between gap-3';
-                btn.dataset.value = optText;
-                
-                const textSpan = document.createElement('span');
-                textSpan.textContent = optText;
-                btn.appendChild(textSpan);
-
-                const iconSpan = document.createElement('span');
-                iconSpan.className = 'status-icon shrink-0';
-                btn.appendChild(iconSpan);
-
-                btn.onclick = () => selectAnswer(btn, optText, q);
-                container.appendChild(btn);
-            });
-
-            // 更新按鈕文字
-            const btnNextText = document.getElementById('btn-next-text');
-            btnNextText.textContent = (currentIndex === currentQuestions.length - 1) ? '查看測驗結果' : '下一題';
-        }
-
-        // 點擊選項作答（立即鎖定並公布答案）
-        function selectAnswer(clickedBtn, selectedValue, q) {
-            if (answered) return;
-            answered = true;
-
-            const isCorrect = (selectedValue === q.answer);
-            const allBtns = document.querySelectorAll('.option-btn');
-
-            allBtns.forEach(btn => {
-                btn.disabled = true;
-                btn.classList.remove('hover:bg-aero-800', 'hover:border-sky-400/70');
-                const val = btn.dataset.value;
-                const iconSpan = btn.querySelector('.status-icon');
-
-                if (val === q.answer) {
-                    // 正確答案以綠色高亮
-                    btn.className = 'option-btn w-full text-left p-4 sm:p-5 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-emerald-100 text-sm sm:text-base font-semibold leading-relaxed transition-all flex items-center justify-between gap-3';
-                    iconSpan.innerHTML = `<svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`;
-                } else if (btn === clickedBtn && !isCorrect) {
-                    // 選錯的選項以紅色高亮
-                    btn.className = 'option-btn w-full text-left p-4 sm:p-5 rounded-xl border-2 border-rose-500 bg-rose-500/15 text-rose-100 text-sm sm:text-base font-semibold leading-relaxed transition-all flex items-center justify-between gap-3';
-                    iconSpan.innerHTML = `<svg class="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>`;
-                } else {
-                    // 其他選項變淡
-                    btn.className = 'option-btn w-full text-left p-4 sm:p-5 rounded-xl border-2 border-slate-800 bg-slate-900/40 text-slate-500 text-sm sm:text-base font-medium leading-relaxed transition-all flex items-center justify-between gap-3 opacity-60';
-                }
-            });
-
-            // 統計更新
-            if (isCorrect) {
-                correctCount++;
-            } else {
-                wrongCount++;
-                wrongRecords.push({
-                    chapter: q.chapter,
-                    question: q.question,
-                    userAnswer: selectedValue,
-                    correctAnswer: q.answer
-                });
-            }
-            updateStatsUI();
-
-            // 更新進度條至目前完成
-            const progress = ((currentIndex + 1) / currentQuestions.length) * 100;
-            document.getElementById('quiz-progress-bar').style.width = `${progress}%`;
-
-            // 顯示即時回饋卡片
-            const fbBox = document.getElementById('feedback-box');
-            const fbIcon = document.getElementById('feedback-icon');
-            const fbTitle = document.getElementById('feedback-title');
-            const fbDetail = document.getElementById('feedback-detail');
-
-            fbBox.classList.remove('hidden');
-            if (isCorrect) {
-                fbBox.className = 'rounded-xl p-4 border border-emerald-500/40 bg-emerald-500/10 fade-in';
-                fbIcon.innerHTML = `<svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
-                fbTitle.textContent = '答對了！';
-                fbTitle.className = 'font-bold text-emerald-400';
-                fbDetail.textContent = `正確答案：${q.answer}`;
-            } else {
-                fbBox.className = 'rounded-xl p-4 border border-rose-500/40 bg-rose-500/10 fade-in';
-                fbIcon.innerHTML = `<svg class="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
-                fbTitle.textContent = '答錯了！';
-                fbTitle.className = 'font-bold text-rose-400';
-                fbDetail.textContent = `正確答案為：${q.answer}`;
-            }
-
-            // 顯示下一題按鈕
-            document.getElementById('next-action-wrap').classList.remove('hidden');
-        }
-
-        function nextQuestion() {
-            if (currentIndex < currentQuestions.length - 1) {
-                currentIndex++;
-                renderQuestion();
-            } else {
-                showResult();
-            }
-        }
-
-        // 顯示結算成績
-        function showResult() {
-            const total = currentQuestions.length;
-            const score = Math.round((correctCount / total) * 100);
-            const passed = score >= 80;
-
-            document.getElementById('result-score').textContent = score;
-            document.getElementById('result-total').textContent = total;
-            document.getElementById('result-correct').textContent = correctCount;
-            document.getElementById('result-wrong').textContent = wrongCount;
-
-            const badge = document.getElementById('result-badge');
-            if (passed) {
-                badge.className = 'inline-flex items-center space-x-2 px-4 py-1.5 rounded-full text-sm font-bold border border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
-                badge.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg><span>恭喜通過測驗標準（≥80分）</span>`;
-            } else {
-                badge.className = 'inline-flex items-center space-x-2 px-4 py-1.5 rounded-full text-sm font-bold border border-rose-500/40 bg-rose-500/15 text-rose-300';
-                badge.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01"/></svg><span>未達及格標準（80分），再加油！</span>`;
-            }
-
-            // 錯題回顧
-            const wrongSection = document.getElementById('wrong-review-section');
-            const wrongList = document.getElementById('wrong-list');
-            wrongList.innerHTML = '';
-
-            if (wrongRecords.length > 0) {
-                wrongSection.classList.remove('hidden');
-                wrongRecords.forEach((rec, idx) => {
-                    const card = document.createElement('div');
-                    card.className = 'bg-aero-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2.5';
-                    card.innerHTML = `
-                        <div class="flex items-center justify-between text-xs text-slate-400">
-                            <span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-sky-300">${rec.chapter}</span>
-                            <span>錯題 #${idx + 1}</span>
-                        </div>
-                        <p class="text-sm sm:text-base font-bold text-white leading-relaxed">${rec.question}</p>
-                        <div class="space-y-1.5 text-xs sm:text-sm pt-1">
-                            <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-200">
-                                <span class="font-bold text-rose-400 mr-1">您的選擇：</span>${rec.userAnswer}
-                            </div>
-                            <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-200">
-                                <span class="font-bold text-emerald-400 mr-1">正確答案：</span>${rec.correctAnswer}
-                            </div>
-                        </div>
-                    `;
-                    wrongList.appendChild(card);
-                });
-            } else {
-                wrongSection.classList.add('hidden');
-            }
-
-            showView('view-result');
-        }
-
-        // ==========================================
-        // 題庫匯入工具邏輯
-        // ==========================================
-        function openImportModal() {
-            const select = document.getElementById('import-bank-select');
-            select.value = selectedBank;
-            updateImportTargetLabel();
-            document.getElementById('import-msg').classList.add('hidden');
-            document.getElementById('import-modal').classList.remove('hidden');
-        }
-
-        function closeImportModal() {
-            document.getElementById('import-modal').classList.add('hidden');
-        }
-
-        function updateImportTargetLabel() {
-            const val = document.getElementById('import-bank-select').value;
-            document.getElementById('import-target-label').textContent = val === 'basic' ? '普通操作證題庫' : '專業操作證題庫';
-        }
-        document.getElementById('import-bank-select').addEventListener('change', updateImportTargetLabel);
-
-        function handleImport() {
-            const raw = document.getElementById('import-textarea').value.trim();
-            const target = document.getElementById('import-bank-select').value;
-            const msgBox = document.getElementById('import-msg');
-
-            msgBox.classList.remove('hidden');
-            if (!raw) {
-                msgBox.className = 'text-xs font-medium rounded-lg p-2.5 bg-rose-500/15 text-rose-300 border border-rose-500/30';
-                msgBox.textContent = '請先貼上 JSON 內容。';
-                return;
-            }
-
-            try {
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed)) throw new Error('格式必須為 JSON 陣列 [...]');
-
-                let added = 0;
-                parsed.forEach(item => {
-                    if (item.question && Array.isArray(item.options) && item.options.length >= 2 && item.answer) {
-                        questionBanks[target].push({
-                            chapter: item.chapter || '自訂匯入',
-                            question: String(item.question).trim(),
-                            options: item.options.map(o => String(o).trim()),
-                            answer: String(item.answer).trim()
-                        });
-                        added++;
-                    }
-                });
-
-                if (added === 0) {
-                    throw new Error('找不到符合欄位的有效題目（需含 question, options, answer）。');
-                }
-
-                updateBankCountsUI();
-                msgBox.className = 'text-xs font-medium rounded-lg p-2.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-                msgBox.textContent = `成功匯入 ${added} 題至「${target === 'basic' ? '普通操作證題庫' : '專業操作證題庫'}」！`;
-                document.getElementById('import-textarea').value = '';
-            } catch (err) {
-                msgBox.className = 'text-xs font-medium rounded-lg p-2.5 bg-rose-500/15 text-rose-300 border border-rose-500/30';
-                msgBox.textContent = '匯入失敗：' + err.message;
-            }
-        }
-
-        // 啟動初始化
-        updateBankCountsUI();
-    </script>
+    updateCounts();
+  </script>
 </body>
 </html>
